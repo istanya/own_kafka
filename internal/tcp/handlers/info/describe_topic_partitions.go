@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type InfoHandlerI interface {
+type DescribeTopicPartitionsI interface {
 	// DescribeTopicPartitions
 	DescribeTopicPartitions(ctx context.Context, in *DescribeTopicPartitionsBodyRequest) (*DescribeTopicPartitionsBodyResponse, error)
 }
@@ -231,7 +231,7 @@ func InfoDescribeTopicPartitionsHandler(srv any, ctx context.Context, buf []byte
 		return nil, fmt.Errorf("failed to parse describe topic partitions body request: %v", err)
 	}
 
-	resp, err := srv.(InfoHandlerI).DescribeTopicPartitions(ctx, &in)
+	resp, err := srv.(DescribeTopicPartitionsI).DescribeTopicPartitions(ctx, &in)
 	if err != nil {
 		return nil, err
 	}

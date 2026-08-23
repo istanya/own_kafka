@@ -2,10 +2,10 @@ package tcpinfo
 
 import (
 	"context"
+	"fmt"
 
 	"own-kafka/internal/domain"
 	tcpserver "own-kafka/internal/tcp"
-	handlersinfo "own-kafka/internal/tcp/handlers/info"
 )
 
 type TopicServiceI interface {
@@ -16,20 +16,24 @@ type infoAPI struct {
 	tcpicService TopicServiceI
 }
 
-func Register(tcpServer *tcpserver.Server, topicService TopicServiceI) {
+func Register(tcpServer *tcpserver.Server, topicService TopicServiceI) error {
 	infoAPI := infoAPI{tcpicService: topicService}
-	InfoServiceDesc := []*tcpserver.MethodDesc{
-		{
-			MethodNum:   18,
-			Handler:     handlersinfo.InfoApiVersionHandler,
-			ServiceImpl: nil,
-		},
-		{
-			MethodNum:   75,
-			Handler:     handlersinfo.InfoDescribeTopicPartitionsHandler,
-			ServiceImpl: infoAPI,
-		},
+
+	apiVersions, ok:= API_VERSION[LAST_API_VERSION]
+	if !ok{
+		return fmt.Errorf("api version %d not found", LAST_API_VERSION)
 	}
 
-	tcpServer.RegisterService(InfoServiceDesc)
+	for _, apiVersion:= range apiVersions {
+		methodDesc := &tcpserver.MethodDesc{
+			MethodNum:   apiVersion.ApiKey,
+			Handler:     apiVersion.Handler,
+			ServiceImpl: infoAPI,
+		}
+		err := tcpServer.RegisterService([]*tcpserver.MethodDesc{methodDesc})
+		if err != nil {
+			return fmt.Errorf("failed to register service for api key %d: %w", apiVersion.ApiKey, err)
+		}
+	}
+	return nil
 }

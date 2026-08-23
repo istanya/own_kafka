@@ -9,6 +9,10 @@ import (
 	"own-kafka/internal/tcp/handlers"
 )
 
+type ApiVersionI interface {
+	ApiVersion(ctx context.Context, apiVersion int) (*ApiVersionsBodyResponse, error)
+}
+
 type ApiVersionResponse struct {
 	ApiKey     uint16
 	MinVersion uint16
@@ -32,34 +36,6 @@ type ApiVersionsBodyResponse struct {
 	ApiVersions    []ApiVersionResponse
 	ThrottleTimeMs uint32
 	TagBuffer      uint8
-}
-
-func NewApiVersionsBodyResponse(apiVersion uint16) ApiVersionsBodyResponse {
-	var errorCode uint16 = 0
-	if apiVersion > 4 {
-		errorCode = 35
-	}
-
-	return ApiVersionsBodyResponse{
-		ErrorCode:   errorCode,
-		ArrayLength: 3,
-		ApiVersions: []ApiVersionResponse{
-			{
-				ApiKey:     18,
-				MinVersion: 0,
-				MaxVersion: 4,
-				TagBuffer:  0,
-			},
-			{
-				ApiKey:     75,
-				MinVersion: 0,
-				MaxVersion: 0,
-				TagBuffer:  0,
-			},
-		},
-		ThrottleTimeMs: 0,
-		TagBuffer:      0,
-	}
 }
 
 func (r ApiVersionsBodyResponse) ToBytes() []byte {
@@ -87,7 +63,10 @@ func InfoApiVersionHandler(srv any, ctx context.Context, buf []byte) ([]byte, er
 
 	headerResp := handlers.NewKafkaHeaderResponseV0(kafkaHeaderRequest.CorrelationID)
 
-	resp := NewApiVersionsBodyResponse(kafkaHeaderRequest.ApiVersion)
+	resp, err := srv.(ApiVersionI).ApiVersion(ctx, int(kafkaHeaderRequest.ApiVersion))
+	if err != nil {
+		return nil, err
+	}
 
 	out := append(headerResp.ToBytes(), resp.ToBytes()...)
 

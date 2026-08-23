@@ -30,7 +30,10 @@ func New(
 	}
 	tcpServer := tcpserver.New(log, l, topicService)
 
-	tcpinfo.Register(tcpServer, topicService)
+	err = tcpinfo.Register(tcpServer, topicService)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", op, err)
+	}
 
 	return &App{
 		log:       log,

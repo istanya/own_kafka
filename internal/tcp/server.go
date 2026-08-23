@@ -21,12 +21,12 @@ type IHeaderResponse interface {
 	ToBytes() []byte
 }
 
-type methodHandler func(srv any, ctx context.Context, buf []byte) ([]byte, error)
+type MethodHandler func(srv any, ctx context.Context, buf []byte) ([]byte, error)
 
 // MethodDesc represents an RPC service's method specification.
 type MethodDesc struct {
 	MethodNum   uint16
-	Handler     methodHandler
+	Handler     MethodHandler
 	ServiceImpl any
 }
 

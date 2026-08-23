@@ -25,6 +25,9 @@ func New(
 	topicService := topicservice.New(storage)
 
 	tcpApp, err := tcpapp.New(log, tcpPort, topicService)
+	if err != nil {
+		return nil, err
+	}
 
 	return &App{
 		TCPCServer: tcpApp,
